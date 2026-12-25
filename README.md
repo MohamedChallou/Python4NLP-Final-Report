@@ -52,6 +52,25 @@ All 105 runs are in [`results/runs.jsonl`](results/runs.jsonl).
 | Neural training | Adam, learning rate 0.001, batch size 64, 5 epochs, best epoch by validation accuracy |
 | Repetitions | seeds 42 to 46 change subset, initialisation and batch order; the split stays fixed |
 
+### Why the experiment is set up this way
+
+These explanations come from my course notebook, with the language lightly edited.
+
+- **Nested subsets:** Every larger subset fully contains the smaller ones. The only factor that
+  varies across fractions is the amount of data, not which specific examples are used.
+- **A separate vocabulary per fraction:** Each model only uses words that occur in its own training
+  subset. Smaller training sets cannot benefit indirectly from words seen only in the full set.
+- **LSTM length limit at the 99th percentile:** The LSTM sees the complete text of about 99 % of the
+  reviews, so it has nearly the same content as the bag-of-words models, which always use the full
+  review. Padding every review to the length of a few extreme outliers would drastically increase
+  computation without adding comparable information. Truncating the longest 1 % is a deliberate
+  trade-off between a fair comparison and a feasible runtime on a CPU.
+- **Fixed hyperparameters and five epochs:** The goal is not to optimise hyperparameters but to
+  compare data efficiency under controlled conditions.
+- **Why little data hurts so much:** A small subset produces a small vocabulary. Many words in the
+  validation and test sets were then never seen in training and become `<UNK>`. The models lose much
+  of the lexical information they need. As the training set grows, fewer words fall back to `<UNK>`.
+
 ## From course project to this repository
 
 The project began as my final project for the course *Python for Natural Language Processing*
@@ -68,7 +87,11 @@ The project began as my final project for the course *Python for Natural Languag
 | Time per epoch | LSTM about 9 times slower, with tokenisation inside the timed epoch | about 95 times slower, with tokenisation done beforehand |
 | Code | one notebook | Python package with tests |
 
-The report therefore overstates how early the LSTM catches up. Runtimes also come from different
+In the notebook I had already named the single run per data size as a limitation: small differences
+at low data sizes should be "read with caution rather than as reliable rankings", and averaging over several seeds was
+left for future work. The five seeds close that gap.
+
+The report overstates how early the LSTM catches up. Runtimes also come from different
 computers and should not be compared across the two columns in absolute terms.
 
 ## Run it yourself
@@ -135,7 +158,8 @@ docs/           original course report
 AI assistance during the course project is declared at the end of the
 [course report](docs/course_report.pdf). The later revision was done with Claude (Anthropic): it
 restructured the notebook into this package, wrote the tests, carried out the five-seed runs and
-drafted this README.
+drafted this README. The section on the experiment setup and many code comments are based on my own
+notes in the course notebook.
 
 ## Reference
 
