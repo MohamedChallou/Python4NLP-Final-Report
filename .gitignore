@@ -1,0 +1,16 @@
+# Dataset: not redistributed, see README
+data/*
+!data/README.md
+*.csv.zip
+
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+dist/
+.ipynb_checkpoints/
+.vscode/
+.idea/
