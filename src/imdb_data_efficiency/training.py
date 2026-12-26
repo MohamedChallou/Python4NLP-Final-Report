@@ -130,8 +130,11 @@ def fit_neural(
 
 
 def run_logreg(train: TextSet, test: TextSet, seed: int) -> tuple[np.ndarray, TrainingLog]:
+    # Builds the vocabulary of the most frequent tokens and turns every review into a count vector.
+    # The order of the words gets lost.
     vectorizer = CountVectorizer(max_features=VOCAB_SIZE, analyzer=lambda tokens: tokens)
     features = vectorizer.fit_transform(train.tokens)
+    # The model learns which words belong more likely to positive or negative reviews.
     classifier = LogisticRegression(max_iter=1000, random_state=seed)
     start = time.perf_counter()
     classifier.fit(features, train.labels)
@@ -143,7 +146,11 @@ def run_logreg(train: TextSet, test: TextSet, seed: int) -> tuple[np.ndarray, Tr
 def run_neural(
     name: str, train: TextSet, validation: TextSet, test: TextSet, max_length: int
 ) -> tuple[np.ndarray, TrainingLog]:
+    # Each fraction uses its own vocabulary, so the test set must be encoded with the vocabulary of
+    # that fraction. Otherwise the same token id would represent different words in the training
+    # and test set, which would make the evaluation invalid.
     vocab = build_vocab(train.tokens, VOCAB_SIZE)
+    # A new model for each fraction, so that no model is trained on several fractions.
     if name == "ffnn":
         model = BowFeedForward(len(vocab))
         make_batcher = partial(bow_batcher, vocab=vocab)

@@ -53,6 +53,9 @@ def run_experiment(
         for part in (splits.validation, splits.test)
     )
     negated = splits.test["text"].str.contains(NEGATION, case=False, regex=True).to_numpy()
+    # The maximum length is determined on the training set, so the test set stays untouched until
+    # the evaluation. The 99th percentile keeps the full text of about 99 % of the reviews and
+    # avoids the extreme padding cost of the single longest review.
     max_length = int(np.percentile(train["tokens"].map(len), 99))
     print(f"train/validation/test: {len(train)}/{len(validation.labels)}/{len(test.labels)}")
     print(f"maximum LSTM length: {max_length} tokens")

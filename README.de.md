@@ -53,6 +53,28 @@ Alle 105 Durchläufe stehen in [`results/runs.jsonl`](results/runs.jsonl).
 | Training der Netze | Adam, Lernrate 0,001, Batchgröße 64, 5 Epochen, beste Epoche nach Validierungsgenauigkeit |
 | Wiederholungen | Seeds 42 bis 46 ändern Teilmenge, Startgewichte und Reihenfolge; die Aufteilung bleibt gleich |
 
+### Warum das Experiment so aufgebaut ist
+
+Diese Erklärungen stammen aus meinem Kurs-Notebook, aus dem Englischen übersetzt und sprachlich
+leicht überarbeitet.
+
+- **Verschachtelte Teilmengen:** Jede größere Teilmenge enthält die kleineren vollständig. Zwischen
+  den Stufen ändert sich also nur die Datenmenge und nicht, welche Beispiele verwendet werden.
+- **Eigenes Vokabular je Stufe:** Jedes Modell nutzt nur Wörter aus seiner eigenen Trainingsmenge.
+  Kleine Trainingsmengen profitieren so nicht indirekt von Wörtern, die nur in den vollständigen
+  Daten vorkommen.
+- **Längengrenze des LSTM beim 99. Perzentil:** Das LSTM sieht rund 99 % der Texte vollständig und
+  damit fast denselben Inhalt wie die Bag-of-Words-Modelle, die immer den ganzen Text nutzen. Alle
+  Texte auf die Länge weniger Ausreißer aufzufüllen, würde den Rechenaufwand stark erhöhen, ohne
+  vergleichbar viel Information zu bringen. Das Kürzen der längsten 1 % ist ein bewusster
+  Kompromiss zwischen fairem Vergleich und machbarer Laufzeit auf der CPU.
+- **Feste Hyperparameter und fünf Epochen:** Ziel ist nicht, die Hyperparameter zu optimieren,
+  sondern die Dateneffizienz unter kontrollierten Bedingungen zu vergleichen.
+- **Warum wenige Daten so stark schaden:** Eine kleine Trainingsmenge ergibt ein kleines Vokabular.
+  Viele Wörter der Validierungs- und Testdaten kamen dann im Training nie vor und werden zu `<UNK>`.
+  Den Modellen fehlt damit ein großer Teil der nötigen Wortinformation. Mit wachsender
+  Trainingsmenge werden weniger Wörter zu `<UNK>`.
+
 ## Vom Kursprojekt zu diesem Repository
 
 Das Projekt entstand als mein Abschlussprojekt im Kurs *Python for Natural Language Processing*
@@ -70,7 +92,11 @@ geändert:
 | Zeit pro Epoche | LSTM etwa 9-mal langsamer, Tokenisierung in der Zeit enthalten | etwa 95-mal langsamer, Tokenisierung vorab erledigt |
 | Code | ein Notebook | Python-Paket mit Tests |
 
-Der Bericht lässt das LSTM also zu früh aufholen. Die Laufzeiten stammen außerdem von verschiedenen
+Den einzelnen Durchlauf je Datenmenge hatte ich schon im Notebook als Einschränkung genannt: Kleine
+Unterschiede bei wenigen Daten seien mit Vorsicht zu lesen und keine verlässliche Rangfolge, mehrere Seeds blieben
+künftiger Arbeit überlassen. Die fünf Seeds schließen diese Lücke.
+
+Der Bericht lässt das LSTM zu früh aufholen. Die Laufzeiten stammen außerdem von verschiedenen
 Rechnern, ihre absoluten Werte sind zwischen den beiden Spalten nicht vergleichbar.
 
 ## Selbst ausführen
@@ -141,7 +167,8 @@ docs/           ursprünglicher Kursbericht
 Die KI-Unterstützung im Kursprojekt ist am Ende des [Kursberichts](docs/course_report.pdf) erklärt.
 Die spätere Überarbeitung entstand mit Claude (Anthropic): Claude hat das Notebook in dieses Paket
 überführt, die Tests geschrieben, die Durchläufe mit fünf Seeds ausgeführt und dieses README
-entworfen.
+entworfen. Der Abschnitt zum Aufbau des Experiments und viele Kommentare im Code beruhen auf meinen
+eigenen Notizen im Kurs-Notebook.
 
 ## Quelle
 
